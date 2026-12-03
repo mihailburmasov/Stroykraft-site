@@ -9,7 +9,7 @@
 - Созданы базовые метаданные страниц и разметка `GeneralContractor` с предоставленными названием, телефоном и адресом.
 - Сайт опубликован в публичном репозитории `mihailburmasov/Stroykraft-site` через GitHub Pages.
 
-Сайт: https://mihailburmasov.github.io/Stroykraft-site/  
+Сайт: https://mihailburmasov.github.io/Stroykraft-site/
 Репозиторий: https://github.com/mihailburmasov/Stroykraft-site
 
 ## Подтверждённые исходные данные
