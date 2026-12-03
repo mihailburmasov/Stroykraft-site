@@ -1,0 +1,71 @@
+from pathlib import Path
+from html import escape
+import json, shutil
+
+ROOT = Path(__file__).parent
+OUT = ROOT / 'dist'
+OUT.mkdir(exist_ok=True)
+PHONE = '+7 (992) 335-31-42'
+TEL = '+79923353142'
+ADDRESS = 'ул. Циолковского, 2, корп. 1, Нижний Тагил'
+MAP = 'https://yandex.ru/maps/11168/nizhniy-tagil/house/ulitsa_tsiolkovskogo_2k1/YUAYfwFiS0IBQFttfXVwd3VhbA==/'
+IMG = {
+ 'hero':'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1800&q=85',
+ 'house':'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=82',
+ 'interior':'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1200&q=82',
+ 'facade':'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=1200&q=82',
+ 'detail':'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1200&q=82',
+}
+PAGES = {
+ 'index.html': ('Строительство домов и ремонт в Нижнем Тагиле | СтройКрафт','Строительство частных домов, ремонт и отделка в Нижнем Тагиле. Обсудите задачу с командой СтройКрафт по телефону +7 (992) 335-31-42.'),
+ 'stroitelstvo-domov.html': ('Строительство частных домов в Нижнем Тагиле | СтройКрафт','Строительство частного дома: от обсуждения задачи до отделки. СтройКрафт, Нижний Тагил.'),
+ 'remont-otdelka.html': ('Ремонт и отделка в Нижнем Тагиле | СтройКрафт','Ремонт и внутренняя отделка частных домов и помещений в Нижнем Тагиле. СтройКрафт.'),
+ 'otdelnye-raboty.html': ('Окна, двери, фасады и отдельные работы | СтройКрафт','Монтаж окон и дверей, потолки, обои, наружные и внутренние работы в Нижнем Тагиле.'),
+ 'kontakty.html': ('Контакты СтройКрафт | Нижний Тагил','Контакты ООО «СтройКрафт»: телефон +7 (992) 335-31-42, Нижний Тагил, ул. Циолковского, 2, корп. 1.'),
+}
+NAV = [('index.html','Главная'),('stroitelstvo-domov.html','Строительство домов'),('remont-otdelka.html','Ремонт и отделка'),('otdelnye-raboty.html','Отдельные работы'),('kontakty.html','Контакты')]
+
+def header(active):
+ links=''.join(f'<a href="/{url}"'+(' aria-current="page"' if url==active else '')+f'>{label}</a>' for url,label in NAV)
+ return f'''<header class="site-header"><div class="container header-inner"><a class="brand" href="/" aria-label="СтройКрафт — главная"><span class="brand-mark"><span></span><span></span></span><span>СТРОЙ<span class="brand-accent">КРАФТ</span><small>СТРОИТЕЛЬСТВО И РЕМОНТ</small></span></a><nav class="desktop-nav" aria-label="Главное меню">{links}</nav><a class="header-phone" href="tel:{TEL}">{PHONE}</a><button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button></div><nav id="mobile-menu" class="mobile-nav" aria-label="Мобильное меню">{links}<a href="tel:{TEL}">{PHONE}</a></nav></header>'''
+
+def footer():
+ return f'''<footer class="site-footer"><div class="container footer-grid"><div><a class="brand brand-light" href="/"><span class="brand-mark"><span></span><span></span></span><span>СТРОЙ<span class="brand-accent">КРАФТ</span><small>СТРОИТЕЛЬСТВО И РЕМОНТ</small></span></a><p>Строительство домов и ремонт в Нижнем Тагиле.</p></div><div><h3>Разделы</h3><div class="footer-links">{''.join(f'<a href="/{url}">{label}</a>' for url,label in NAV[1:])}</div></div><div><h3>Связаться</h3><a class="footer-phone" href="tel:{TEL}">{PHONE}</a><a href="{MAP}" target="_blank" rel="noopener noreferrer">{ADDRESS}</a><p class="foot-note">Время встречи уточните по телефону.</p></div></div><div class="container footer-bottom"><span>© ООО «СтройКрафт», 2026</span><span>Фотографии на сайте иллюстративные и не показывают выполненные компанией объекты.</span><a href="https://sitomika.ru/?utm_source=client_site&utm_medium=footer&utm_campaign=stroykraft" target="_blank" rel="noopener noreferrer">Разработано в sitomika.ru</a></div></footer>'''
+
+def cta(title='Расскажите о вашей задаче', text='Новый дом, ремонт или одна конкретная работа — начнём с разговора. Обсудим объём и подскажем следующий шаг.'):
+ return f'''<section class="cta-section"><div class="container cta-inner"><div><span class="eyebrow eyebrow-light">НАЧНЁМ С ОБСУЖДЕНИЯ</span><h2>{title}</h2><p>{text}</p></div><a class="button button-light" href="tel:{TEL}">Позвонить {PHONE}<span aria-hidden="true">↗</span></a></div></section>'''
+
+def image(key, alt, cls='', eager=False):
+ return f'<img class="{cls}" src="{IMG[key]}" alt="{escape(alt)}" loading="{"eager" if eager else "lazy"}" decoding="async">'
+
+def wrap(name, body):
+ title,desc=PAGES[name]
+ schema={'@context':'https://schema.org','@type':'GeneralContractor','name':'ООО «СтройКрафт»','telephone':TEL,'address':{'@type':'PostalAddress','streetAddress':'ул. Циолковского, 2, корп. 1','addressLocality':'Нижний Тагил','addressCountry':'RU'},'areaServed':{'@type':'City','name':'Нижний Тагил'}}
+ return f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#18332e"><title>{title}</title><meta name="description" content="{desc}"><meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:image" content="{IMG['hero']}"><meta name="twitter:card" content="summary_large_image"><link rel="preconnect" href="https://images.unsplash.com"><link rel="stylesheet" href="/styles.css"><script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script><script defer src="/script.js"></script></head><body>{header(name)}<main>{body}</main>{footer()}</body></html>'''
+
+home=f'''<section class="hero"><div class="hero-image">{image('hero','Современный частный дом с благоустроенным участком',eager=True)}</div><div class="hero-shade"></div><div class="container hero-content"><span class="eyebrow eyebrow-light">СТРОИТЕЛЬСТВО И РЕМОНТ · НИЖНИЙ ТАГИЛ</span><h1>Дом, в который<br>хочется <em>возвращаться.</em></h1><p>Строим частные дома, берёмся за ремонт и отделку — от большой задачи до одной нужной работы.</p><div class="hero-actions"><a class="button button-primary" href="tel:{TEL}">Обсудить проект <span aria-hidden="true">↗</span></a><a class="text-link light-link" href="#services">Посмотреть услуги <span aria-hidden="true">↓</span></a></div></div><div class="hero-bottom container"><span>ООО «СтройКрафт»</span><span>Внимание к каждой детали вашего пространства</span></div></section>
+<section class="intro section"><div class="container intro-grid"><div><span class="eyebrow">ПОДХОД К ДЕЛУ</span><h2>Одна команда<br>для всего дома.</h2></div><div class="intro-copy"><p class="lead">Стройка и ремонт складываются из множества решений. Мы помогаем связать их в понятную последовательность работ.</p><p>Возведение дома, внутренняя и наружная отделка, установка окон и дверей, потолки, обои — расскажите, что нужно сделать, и мы обсудим вашу задачу предметно.</p><a class="text-link" href="/kontakty.html">Как с нами связаться <span aria-hidden="true">↗</span></a></div></div></section>
+<section class="services section" id="services"><div class="container"><div class="section-heading"><div><span class="eyebrow">НАПРАВЛЕНИЯ</span><h2>От фундамента<br>до последнего штриха.</h2></div><p>Выберите направление или просто позвоните — поможем понять, с чего начать.</p></div><div class="service-grid"><a class="service-card large" href="/stroitelstvo-domov.html">{image('house','Современный интерьер частного дома')}<span class="card-shade"></span><span class="service-card-content"><span>01 / СТРОИТЕЛЬСТВО</span><strong>Частные дома</strong><small>Подробнее <span aria-hidden="true">↗</span></small></span></a><a class="service-card" href="/remont-otdelka.html">{image('interior','Светлая гостиная после ремонта')}<span class="card-shade"></span><span class="service-card-content"><span>02 / ИНТЕРЬЕР</span><strong>Ремонт и отделка</strong><small>Подробнее <span aria-hidden="true">↗</span></small></span></a><a class="service-card" href="/otdelnye-raboty.html">{image('facade','Детали современного жилого пространства')}<span class="card-shade"></span><span class="service-card-content"><span>03 / ДЕТАЛИ</span><strong>Отдельные работы</strong><small>Подробнее <span aria-hidden="true">↗</span></small></span></a></div><p class="photo-note">Изображения в этом разделе — примеры возможного результата, не фотографии объектов СтройКрафт.</p></div></section>
+<section class="process section"><div class="container process-grid"><div class="process-image">{image('detail','Современное жилое пространство с деревянными деталями')}<span>Всё начинается с разговора</span></div><div class="process-content"><span class="eyebrow">КАК НАЧАТЬ</span><h2>Спокойный старт<br>большого дела.</h2><div class="step"><span>01</span><div><h3>Расскажите о планах</h3><p>Позвоните и опишите объект, задачу и желаемый результат.</p></div></div><div class="step"><span>02</span><div><h3>Уточним детали</h3><p>Обсудим объём работ, материалы и вопросы, которые важно решить до начала.</p></div></div><div class="step"><span>03</span><div><h3>Определим следующий шаг</h3><p>Договоримся, как перейти от идеи к предметному обсуждению работ.</p></div></div><a class="button button-dark" href="tel:{TEL}">Позвонить нам <span aria-hidden="true">↗</span></a></div></div></section>{cta()}'''
+
+def inner_hero(kicker,title,text,key):
+ return f'''<section class="inner-hero"><div class="container inner-hero-grid"><div><span class="eyebrow">{kicker}</span><h1>{title}</h1><p>{text}</p><a class="button button-primary" href="tel:{TEL}">Обсудить задачу <span aria-hidden="true">↗</span></a></div><div class="inner-hero-image">{image(key,title,eager=True)}</div></div></section>'''
+
+def blocks(items):
+ return '<div class="feature-grid">'+''.join(f'<article class="feature"><span class="feature-line"></span><h3>{a}</h3><p>{b}</p></article>' for a,b in items)+'</div>'
+
+house=inner_hero('СТРОИТЕЛЬСТВО ДОМОВ','Дом начинается<br>с верного решения.','Строительство частного дома — задача, в которой важен каждый этап. Обсудим ваши планы и состав работ, чтобы двигаться к результату последовательно.','house')+f'''<section class="section"><div class="container"><div class="section-heading"><div><span class="eyebrow">ЧТО ОБСУДИМ</span><h2>От идеи до готового пространства.</h2></div><p>Набор работ зависит от участка, проекта и выбранных материалов. Конкретный состав определим после разговора.</p></div>{blocks([('Подготовка','Уточняем задачу, проектные решения и последовательность строительства.'),('Строительные работы','Обсуждаем конструктив дома и нужные этапы возведения.'),('Внешний контур','Фасад, окна, двери и другие работы, которые формируют защищённый дом.'),('Внутреннее пространство','Переходим к инженерным и отделочным решениям по вашему запросу.')])}</div></section>{cta('Планируете строить дом?','Расскажите, на каком этапе вы сейчас. Поможем обсудить работы без лишних обещаний и случайных цифр.')}'''
+
+repair=inner_hero('РЕМОНТ И ОТДЕЛКА','Пространство,<br>в котором всё на месте.','Берёмся за внутренние работы: от подготовки поверхностей до завершающей отделки. Можно обсудить ремонт целиком или его отдельный этап.','interior')+f'''<section class="section"><div class="container"><div class="section-heading"><div><span class="eyebrow">ВНУТРИ ДОМА</span><h2>От основы до деталей.</h2></div><p>Перечень работ уточняется под состояние помещения и ваш замысел.</p></div>{blocks([('Подготовка помещений','Демонтаж и подготовительные работы перед обновлением пространства.'),('Стены и покрытия','Выравнивание, финишная отделка, обои и другие выбранные решения.'),('Потолки и полы','Работы с поверхностями, которые определяют ощущение завершённого интерьера.'),('Финальные детали','Двери, примыкания и аккуратное завершение отделки.')])}</div></section>{cta('Пора обновить пространство?','Позвоните и расскажите, что хотите изменить. Обсудим формат работ и ваши приоритеты.')}'''
+
+works=inner_hero('ОТДЕЛЬНЫЕ РАБОТЫ','Нужна одна работа?<br>Это тоже к нам.','Не обязательно начинать большой ремонт. Установка окон и дверей, обои, потолки, фасад и другие наружные или внутренние задачи — обсудим нужный объём.','facade')+f'''<section class="section"><div class="container"><div class="section-heading"><div><span class="eyebrow">ЧЕМ МОЖЕМ ПОМОЧЬ</span><h2>Работы под вашу задачу.</h2></div><p>Если нужной работы нет в списке, всё равно позвоните: уточним, можем ли взяться за неё.</p></div>{blocks([('Окна и двери','Монтаж и замена элементов, от которых зависят комфорт и внешний вид дома.'),('Стены и обои','Подготовка поверхностей и декоративная отделка помещений.'),('Потолки','Обновление и отделка потолочных поверхностей.'),('Фасад и наружные работы','Работы с внешней частью дома и его обликом.')])}</div></section>{cta('Опишите, что нужно сделать','Даже небольшую задачу лучше обсудить по существу: место, объём, состояние и желаемый результат.')}'''
+
+contacts=f'''<section class="contact-hero section"><div class="container"><span class="eyebrow">КОНТАКТЫ</span><h1>Поговорим<br>о вашем проекте.</h1><p class="lead">Строительство дома, ремонт или отдельная работа — позвоните, чтобы обсудить задачу.</p><div class="contact-grid"><div class="contact-card"><span>ТЕЛЕФОН</span><a class="contact-phone" href="tel:{TEL}">{PHONE}</a><p>Нажмите на номер, чтобы позвонить.</p></div><div class="contact-card"><span>АДРЕС</span><a class="contact-address" href="{MAP}" target="_blank" rel="noopener noreferrer">{ADDRESS} <span aria-hidden="true">↗</span></a><p>Перед визитом согласуйте встречу по телефону.</p></div></div><div class="map-link"><div><span class="eyebrow">КАК НАС НАЙТИ</span><h2>Нижний Тагил,<br>ул. Циолковского, 2, корп. 1</h2></div><a class="button button-dark" href="{MAP}" target="_blank" rel="noopener noreferrer">Открыть Яндекс Карты <span aria-hidden="true">↗</span></a></div></div></section>'''
+
+for name,body in [('index.html',home),('stroitelstvo-domov.html',house),('remont-otdelka.html',repair),('otdelnye-raboty.html',works),('kontakty.html',contacts)]:
+ html=wrap(name,body).replace('href="/','href="./').replace('src="/','src="./')
+ (OUT/name).write_text(html,encoding='utf-8')
+for asset in ('styles.css','script.js'):
+ shutil.copy2(ROOT/asset,OUT/asset)
+(OUT/'robots.txt').write_text('User-agent: *\nAllow: /\n',encoding='utf-8')
+print('Собрано страниц:',len(PAGES))
